@@ -1,0 +1,15 @@
+langchain
+sentence-transformers
+langchain_community
+pypdf
+python-multipart
+chromadb
+python-docx
+langchain-google-genai
+pyjwt
+pwdlib[argon2]
+pytest
+pytest-mock
+fastapi
+pydantic
+uvicorn
