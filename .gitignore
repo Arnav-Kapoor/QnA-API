@@ -4,3 +4,7 @@ vectorstore/
 __pycache__/
 *.pyc
 *.db
+*.ipynb
+auth_with_api_keys.py
+.ruff_cache/
+.pytest_cache/
