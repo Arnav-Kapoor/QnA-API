@@ -1,15 +1,16 @@
 import asyncio
 import os
-from contextlib import closing
 import sqlite3
-from datetime import datetime,timedelta,timezone
+from contextlib import closing
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 import jwt
-from fastapi.security import OAuth2PasswordBearer,OAuth2PasswordRequestForm
-from fastapi import HTTPException,APIRouter,Depends
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from pwdlib import PasswordHash
-from schema.structure import Register,Token
+
+from schema.structure import Register, Token
 
 SECRET_KEY=os.environ['JWT_SECRET']
 ALGORITHM='HS256'
@@ -45,7 +46,7 @@ def create_user(username:str,pwd_hash:str)->bool:
         return False
 
 def create_access_token(username:str)->str:
-    now=datetime.now(timezone.utc)
+    now=datetime.now(UTC)
     payload={"sub":username,"iat":now,"exp":now+timedelta(minutes=TOKEN_MINUTES)}
 
     return jwt.encode(payload,SECRET_KEY,algorithm=ALGORITHM)

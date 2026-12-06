@@ -1,17 +1,24 @@
-from fastapi import FastAPI,UploadFile,HTTPException,File,Depends
-from fastapi.responses import JSONResponse,StreamingResponse
-from rag.document_processor import extract_docx,extract_pdf
-from rag.vector_store import VectorStore
-from model.generation import generate,stream
-from pathlib import PurePath
-from docx.opc.exceptions import PackageNotFoundError
-from pypdf.errors import PdfReadError
 import asyncio
-from schema.structure import QueryDocument
+import logging
+from contextlib import asynccontextmanager, suppress
+from pathlib import PurePath
 from typing import Annotated
-from contextlib import asynccontextmanager,suppress
+
+from docx.opc.exceptions import PackageNotFoundError
+from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
+from fastapi.responses import JSONResponse, StreamingResponse
+from pypdf.errors import PyPdfError
+
+from model.generation import generate, stream
+from rag.document_processor import extract_docx, extract_pdf
+from rag.vector_store import VectorStore
+from schema.structure import QueryDocument
+from src.auth_with_jwt import current_user
+
 # from qna_bot.src.auth_with_api_keys import current_user
-from src.auth_with_jwt import router as auth_router,current_user
+from src.auth_with_jwt import router as auth_router
+
+logger=logging.getLogger('uvicorn.error')
 
 # User=Annotated[str,Depends(current_user)]
 
@@ -61,8 +68,8 @@ async def upload_document(file:Annotated[UploadFile,File(description='File requi
 
     try:
         text = await asyncio.to_thread(extractor,data)
-    except Exception as e:
-        raise HTTPException(400,f"File could not be read: {e.with_traceback()}")
+    except (PyPdfError, PackageNotFoundError, KeyError, ValueError):
+        raise HTTPException(400,"File could not be read")
 
     if not text.page_content:
         raise HTTPException(422, "No extractable text (scanned PDF? it needs OCR)")
@@ -84,8 +91,9 @@ async def query_document(input:QueryDocument):
 
     try:
         response=await generate(input.query,rag_response)
-    except Exception as e:
-        raise HTTPException(422,f"Reponse generation failed: {e}")
+    except Exception:
+        logger.exception('generation failed')
+        raise HTTPException(502,"Reponse generation failed")
 
     return JSONResponse(status_code=200,content=response)
 

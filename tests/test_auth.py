@@ -1,7 +1,9 @@
+from datetime import UTC, datetime, timedelta
+
 import jwt
-import src.auth_with_jwt as auth_module
 from conftest import TEST_USER
-from datetime import datetime,timedelta,timezone
+
+import src.auth_with_jwt as auth_module
 
 QUERY={'query':'what is the document about','document_id':'0'*32}
 
@@ -57,19 +59,19 @@ def test_home_is_public(client):
     assert client.get('/').status_code==200
 
 def test_expired_token_rejected(client):
-    past=datetime.now(timezone.utc) -timedelta(minutes=5)
+    past=datetime.now(UTC) -timedelta(minutes=5)
     token=jwt.encode({'sub':'JohnDoe','exp':past},auth_module.SECRET_KEY,algorithm="HS256")
     r=client.post('/query_document',json=QUERY,headers={"Authorization":f"Bearer {token}"})
     assert r.status_code==401
 
 def test_token_signed_with_wrong_secret_rejected(client):
-    soon=datetime.now(timezone.utc) + timedelta(minutes=5)
+    soon=datetime.now(UTC) + timedelta(minutes=5)
     token=jwt.encode({'sub':'JohnDoe','exp':soon},'some-other-secret',algorithm='HS256')
     r=client.post('/query_document',json=QUERY,headers={'Authorization':f'Bearer {token}'})
     assert r.status_code==401
 
 def test_token_without_subject_rejected(client):
-    soon=datetime.now(timezone.utc)+timedelta(minutes=5)
+    soon=datetime.now(UTC)+timedelta(minutes=5)
     token=jwt.encode({'exp':soon},auth_module.SECRET_KEY,algorithm="HS256")
     r=client.post('/query_document',json=QUERY,headers={'Authorization':f'Bearer {token}'})
     assert r.status_code==401
