@@ -1,15 +1,16 @@
+import os
+import shutil
+import time
+from pathlib import Path
+from uuid import uuid1
+
 from langchain_classic.text_splitter import RecursiveCharacterTextSplitter
 from langchain_community.embeddings import SentenceTransformerEmbeddings
 from langchain_community.vectorstores import Chroma
-from uuid import uuid1
 from langchain_core.documents import Document
-from typing import List
-import time
-import os
-from pathlib import Path
-import shutil
 
-class VectorStore():
+
+class VectorStore:
     def __init__(self):
         self.splitter=RecursiveCharacterTextSplitter(chunk_size=1000,chunk_overlap=200,length_function=len)
         self.embeddings=SentenceTransformerEmbeddings(model_name='all-MiniLM-L6-v2')
@@ -25,7 +26,7 @@ class VectorStore():
 
         return self.vectorstore._collection
 
-    async def query_store(self,query:str,collection_id:str,k:int=5)->List[str]:
+    async def query_store(self,query:str,collection_id:str,k:int=5)->list[str]:
         if not (Path(self.BASE) / collection_id).is_dir():
             raise KeyError(collection_id)
         vectorstore=Chroma(collection_name=collection_id,embedding_function=self.embeddings,

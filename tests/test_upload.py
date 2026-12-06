@@ -1,5 +1,7 @@
 from io import BytesIO
+
 from docx import Document
+
 
 def make_docx(text:str)->bytes:
     buf=BytesIO()

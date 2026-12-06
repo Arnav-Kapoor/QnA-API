@@ -1,7 +1,7 @@
 from io import BytesIO
 
-from langchain_core.documents import Document
 from docx import Document as ProcessDocument
+from langchain_core.documents import Document
 from pypdf import PdfReader
 
 

@@ -1,13 +1,15 @@
 import os
+
 os.environ.setdefault('JWT_SECRET','test-key-'+'x'*32)
 os.environ.setdefault('GOOGLE_API_KEY','test-gemini-key')
 
 
 import pytest
-import app as app_module
 from fastapi.testclient import TestClient
-import src.auth_with_jwt as auth_module
 from langchain_community.embeddings import DeterministicFakeEmbedding
+
+import app as app_module
+import src.auth_with_jwt as auth_module
 
 TEST_USER={'username':'JohnDoe','password':'test-password'}
 
