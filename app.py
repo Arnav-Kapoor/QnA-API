@@ -115,7 +115,8 @@ async def stream_response(input:QueryDocument):
 #add authentication - basic api key - done
 #add authentication - JWT and OAuth - done
 #containerization - done
-#ci/cd
+#ci - done
+# cd - done
 #host
     
     

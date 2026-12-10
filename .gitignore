@@ -4,6 +4,7 @@ vectorstore/
 __pycache__/
 *.pyc
 *.db
+cloudrun-env.yaml
 *.ipynb
 auth_with_api_keys.py
 .ruff_cache/
