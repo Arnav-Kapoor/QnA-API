@@ -4,3 +4,4 @@ vectorstore/
 __pycache__/
 *.pyc
 *.db
+cloudrun-env.yaml
