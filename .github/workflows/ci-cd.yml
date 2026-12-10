@@ -38,6 +38,7 @@ jobs:
           context: .
           push: false
           cache-from: type=gha
+
           cache-to: type=gha,mode=max
 
   deploy:
@@ -79,3 +80,6 @@ jobs:
         run: |
           URL=$(gcloud run services describe docqa --region "${{ vars.GCP_REGION }}" --project "${{ vars.GCP_PROJECT_ID }}" --format='value(status.url)')
           curl -fsS --retry 12 --retry-delay 15 --retry-connrefused "$URL/"
+
+          cache-to: type=gha,mode=max
+
